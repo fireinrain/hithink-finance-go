@@ -1,0 +1,33 @@
+name: Upstream API drift check
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-api-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    name: Check upstream REST docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compare upstream docs with local endpoint catalog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/check_upstream_api.py \
+            --step-summary "$GITHUB_STEP_SUMMARY" \
+            --allow-fetch-failure

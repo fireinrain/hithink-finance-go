@@ -2,3 +2,4 @@
 coverage.out
 .env
 *.parquet
+__pycache__/
